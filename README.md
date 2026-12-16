@@ -10,6 +10,15 @@
 
 > **이미 쓴 시나리오를 점검하고 싶다면** — 이 엔진을 만든 영화인이 시나리오 평가 도구도 만들었습니다. 무료 자가진단은 14문항이고, 가입이나 원고 업로드 없이 3분이면 끝납니다. → [cinemasero.com/diagnosis](https://cinemasero.com/diagnosis?utm_source=github&utm_medium=referral&utm_content=readme)
 
+> **이 fork는 용 전용 파이프라인입니다.** 원본([sero12journey/synopsis-to-scenario](https://github.com/sero12journey/synopsis-to-scenario))에서 다음을 바꿨습니다.
+> - CRITIC 체크포인트 4곳: 비트 시트(A) · 트리트먼트(B) · 씬 리스트(C) · 초고(D), 모두 사람 승인
+> - 장르 프리셋: `config.yaml`의 `genre_preset`으로 horror / commercial / drama / action / thriller / comedy 분기 (`prompts/genre_presets.yaml`)
+> - 평가 순서: 개연성 → 구조(Save the Cat / 3막) → 창의성 → 상업성. 비판 먼저, 역제안 포함
+> - 레퍼런스: `references/screenplay-writer/` (screenplay-writer 스킬 패키지 원본 복사)
+> - 한국 시나리오 컨벤션: 문체 이원화(지문 묘사체 / 대사 구어체), 여백의 미학
+>
+> 상세는 [CLAUDE.md](CLAUDE.md)를 보세요.
+
 ## Architecture
 
 ```
@@ -40,18 +49,19 @@
 STEP 0  [Analyst]  시놉시스 사전분석 (비평)
 STEP 1  [Analyst]  막 구조 & 러닝타임 설계
 STEP 2  [Analyst]  비트시트 (15비트, Snyder 기반)
-        ──── Checkpoint A: 구조 확정 ────
+        ──── Checkpoint A: 비트 시트 리뷰 ────
 STEP 3  [Writer]   이미지 시스템 설계
 STEP 4  [Writer]   인물 재설계
-        ──── Checkpoint B: 비주얼 전략 & 인물 자동 점검 ────
 STEP 5  [Writer]   트리트먼트 (15\~20페이지)
+        ──── Checkpoint B: 트리트먼트 리뷰 (STEP 3·4 대안 선택 포함) ────
 STEP 6  [Writer]   씬 리스트 (70\~85씬)
-        ──── Checkpoint C: 초고 전 최종 리뷰 ────
+        ──── Checkpoint C: 씬 리스트 리뷰 ────
 STEP 7  [Writer]   초고 (55\~70페이지, 막별 분할 집필)
+        ──── Checkpoint D: 초고 리뷰 ────
 STEP 8  [Critic]   비주얼 리비전 (Linda Seger 프로세스)
 ```
 
-체크포인트 A·C에서 Critic 리뷰 → 사람 승인/수정/재작업 결정. 체크포인트 B는 자동 점검입니다 — 리뷰가 `pass`이고 Critic이 권장안에 동의하면 알림만 하고 진행하며, 그렇지 않으면 사람의 결정을 기다립니다.
+네 체크포인트 모두 독립 세션의 Critic 리뷰 → 사람 승인/수정/중단 결정.
 
 ## Project Structure
 
@@ -78,7 +88,10 @@ prompts/
     ├── checkpoint_a.md
     ├── checkpoint_b.md
     ├── checkpoint_c.md
+    ├── checkpoint_d.md
     └── step_08_visual_revision.md
+prompts/genre_presets.yaml           # 장르 프리셋 6종
+references/screenplay-writer/        # screenplay-writer 스킬 패키지 (원본 그대로)
 scripts/
 ├── init_project.py                  # 프로젝트 초기화
 └── md_to_docx.py                    # Markdown → .docx 변환
@@ -121,8 +134,10 @@ Windows에서는 `py -m venv .venv` 후 `.venv\Scripts\Activate.ps1`로 활성�
 ### 1. 프로젝트 초기화
 
 ```bash
-python scripts/init_project.py my-project
+python scripts/init_project.py my-project --genre thriller
 ```
+
+`--genre`는 horror / commercial / drama / action / thriller / comedy 중 하나이며 `config.yaml`의 `genre_preset`에 기록됩니다. 생략하면 STEP 0 전에 Orchestrator가 묻습니다.
 
 ### 2. 설정
 
@@ -152,10 +167,9 @@ prompts/orchestrator.md에 따라 my-project의 STEP 0부터 시작해 주세요
 ### 대안 선택과 문체 샘플
 
 STEP 2는 미드포인트, STEP 3은 모티프 조합, STEP 4는 악역 동기의 대안을 제시합니다.
-체크포인트 A/B에서 현재 본문과 다른 안을 고르면 관련 산출물을 수정하고,
+체크포인트 A(미드포인트)와 B(모티프 조합·악역 동기)에서 현재 본문과 다른 안이나 Critic의 역제안을 고르면 관련 산출물을 수정하고,
 Critic 재검토와 사용자 재승인을 거친 뒤 다음 단계로 진행합니다.
-체크포인트 B가 자동 통과하면 권장안으로 진행하며, 체크포인트 C까지 언제든 다른 안으로 바꿀 수 있습니다.
-B에서 직접 고르고 싶으면 시작할 때 "체크포인트 B에서 멈춰 주세요"라고 말하면 됩니다.
+STEP 3·4의 대안을 트리트먼트 전에 고르고 싶으면 시작할 때 "STEP 4 뒤에 멈춰 주세요"라고 말하면 됩니다.
 
 선호하는 문체 샘플을 `projects/my-project/input/style.md`에 넣고 설정에 추가할 수 있습니다.
 
@@ -178,9 +192,9 @@ projects/my-project/output/의 STEP 0~2 산출물을 평가해 주세요.
 필수 입력이 없으면 평가를 멈추고 누락된 파일을 알려 주세요.
 ```
 
-B는 STEP 3~4, C는 STEP 5~6 완료 후 같은 방식으로 실행합니다.
+B는 STEP 5, C는 STEP 6, D는 STEP 7 완료 후 같은 방식으로 실행합니다.
 평가는 숫자 총점이 아닌 `pass`, `conditional_pass`, `rework_needed`입니다.
-Critic 결과와 사람의 승인은 별개이며, A·C에서는 자동으로 다음 단계로 진행하지 않습니다 (B만 위 조건에서 자동 진행).
+Critic 결과와 사람의 승인은 별개이며, 어느 체크포인트도 자동으로 다음 단계로 진행하지 않습니다.
 평가 기준의 한계와 개선 제안은 [품질 점검 보고서](docs/quality-review.md)를 참고하세요.
 
 ### 선택 기능: STEP 5 사실 조사

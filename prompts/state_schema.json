@@ -15,9 +15,10 @@
     "8": {"name": "visual_revision", "agent": "critic+writer", "status": "pending", "version": 0}
   },
   "checkpoints": {
-    "A": {"after_step": 2, "status": "pending", "revision_count": 0, "max_revisions": 3},
-    "B": {"after_step": 4, "status": "pending", "revision_count": 0, "max_revisions": 3},
-    "C": {"after_step": 6, "status": "pending", "revision_count": 0, "max_revisions": 3}
+    "A": {"after_step": 2, "target": "beat_sheet", "status": "pending", "revision_count": 0, "max_revisions": 3},
+    "B": {"after_step": 5, "target": "treatment", "status": "pending", "revision_count": 0, "max_revisions": 3},
+    "C": {"after_step": 6, "target": "scene_list", "status": "pending", "revision_count": 0, "max_revisions": 3},
+    "D": {"after_step": 7, "target": "first_draft", "status": "pending", "revision_count": 0, "max_revisions": 3}
   },
   "revision_log": []
 }

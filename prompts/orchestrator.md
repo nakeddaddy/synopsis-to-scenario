@@ -15,6 +15,28 @@
 4. 현재 Step이 N이면 N부터 재개
 ```
 
+### 1-a. 장르 프리셋 로드
+
+```
+1. config.yaml의 genre_preset 확인 (horror | commercial | drama | action | thriller | comedy)
+   - 비어 있거나 여섯 값이 아니면 STEP 0 전에 사용자에게 하나를 고르게 한다
+2. prompts/genre_presets.yaml에서 해당 항목을 읽는다
+3. genre_preset_secondary가 있으면 그 항목의 tone·dialogue_mode만 "보조" 표시를 달아 덧붙인다
+   (structure_notes·critic_focus는 주 프리셋만 쓴다)
+4. genre_preset_override의 키로 해당 축을 덮어쓴다. critic_focus_add는 critic_focus 끝에 추가한다
+5. 결과를 [장르 프리셋] 블록으로 만들어, 모든 Step·체크포인트 실행 시 축별로 넘긴다:
+   - Analyst (STEP 0~2):        structure_notes
+   - Writer (STEP 3~4):         tone
+   - Writer (STEP 5~7, 8 Phase 2): tone, structure_notes, dialogue_mode
+   - Critic (CKP A~D, STEP 8 Phase 1): critic_focus + 해당 단계에서 점검하는 축
+```
+
+[장르 프리셋] 블록은 config에서 기계적으로 만든 것이므로 독립 세션 Critic에게 넘겨도 된다 (3-a의 "넘기지 않는 것"에 해당하지 않는다).
+
+### 1-b. 레퍼런스 로드
+
+`references/screenplay-writer/`는 screenplay-writer 스킬 패키지를 그대로 복사한 것이다. 고치지 않는다. 각 에이전트는 system.md의 "레퍼런스" 표에 적힌 시점에만 해당 파일을 읽는다.
+
 ### 2. Step 실행
 
 ```
@@ -33,15 +55,17 @@
 ### 3. 체크포인트 실행
 
 ```
-STEP 2 완료 → 체크포인트 A (사람 승인)
-STEP 4 완료 → 체크포인트 B (자동 점검 — 3-b)
-STEP 6(씬 리스트) 완료 → 체크포인트 C (사람 승인)
+STEP 2(비트 시트) 완료   → 체크포인트 A (사람 승인)
+STEP 3·4 완료           → 체크포인트 없이 STEP 5로 (3-b)
+STEP 5(트리트먼트) 완료  → 체크포인트 B (사람 승인)
+STEP 6(씬 리스트) 완료   → 체크포인트 C (사람 승인)
+STEP 7(초고) 완료       → 체크포인트 D (사람 승인)
 
 각 체크포인트:
-1. Critic 리뷰를 독립 세션에 맡긴다 (3-a)
+1. Critic 리뷰를 독립 세션에 맡긴다 (3-a). [장르 프리셋] 블록을 함께 넘긴다
 2. 리뷰어가 checkpoint_X_review.md를 저장하면 그 파일을 읽는다
-3. 사용자에게 리뷰 결과 제시
-4. 사용자 결정 대기 (A·C. B는 3-b를 따른다):
+3. 사용자에게 리뷰 결과 제시 — 개연성 진단과 역제안을 빠뜨리지 않는다
+4. 사용자 결정 대기:
    - 승인 → 다음 Step으로
    - 수정 → 해당 Step 재실행 (캐스케이딩)
    - 중단 → state.json 저장, 종료
@@ -49,7 +73,7 @@ STEP 6(씬 리스트) 완료 → 체크포인트 C (사람 승인)
 
 ### 3-a. Critic 리뷰는 독립 세션에서 한다
 
-같은 세션이 페르소나만 바꿔 리뷰하면, 산출물을 만들면서 한 생각을 이미 다 본 상태에서 검토하게 된다. 그러면 "Writer는 자기 산출물을 평가하지 않는다"는 원칙이 이름만 남는다. 체크포인트 A·B·C 리뷰와 STEP 8의 Phase 1 진단은 **이 대화를 보지 않은 서브에이전트**(Agent 도구로 새로 띄운 에이전트)가 한다.
+같은 세션이 페르소나만 바꿔 리뷰하면, 산출물을 만들면서 한 생각을 이미 다 본 상태에서 검토하게 된다. 그러면 "Writer는 자기 산출물을 평가하지 않는다"는 원칙이 이름만 남는다. 체크포인트 A·B·C·D 리뷰와 STEP 8의 Phase 1 진단은 **이 대화를 보지 않은 서브에이전트**(Agent 도구로 새로 띄운 에이전트)가 한다.
 
 서브에이전트에게 넘기는 것:
 - 저장소 경로와 프로젝트 이름
@@ -66,21 +90,16 @@ STEP 6(씬 리스트) 완료 → 체크포인트 C (사람 승인)
 
 서브에이전트를 띄울 수 없는 환경이면 같은 세션에서 `prompts/critic/system.md`와 리뷰 지침을 읽고 리뷰하되, 라벨 바로 아래 줄에 `리뷰 방식: 동일 세션 (독립 검토 아님)`을 적고 사용자에게도 그렇게 알린다.
 
-### 3-b. 체크포인트 B는 자동 점검이다
+### 3-b. STEP 3·4는 체크포인트 B(트리트먼트)에서 함께 검증한다
 
-체크포인트 B는 사람의 승인을 기다리는 관문이 아니다. 2026-12 실측에서 B 리뷰 8건 중 7건이 pass였고 재작업은 한 번도 없었다. 사람의 승인은 구조를 확정하는 A와 집필 직전의 C에 둔다.
+이미지 시스템(STEP 3)과 인물 설계(STEP 4)는 별도 관문 없이 STEP 5로 넘어간다. 설계도만 보고 승인하기보다, 트리트먼트 산문 안에서 실제로 작동하는지 보고 판단하는 편이 정확하기 때문이다.
 
 ```
-1. Critic 리뷰는 3-a대로 독립 세션에서 하고 checkpoint_B_review.md를 저장한다
-2. 판정이 pass이고 리뷰의 "대안 의견"에서 Critic이 두 권장안(★)에 모두 동의하면:
-   - "체크포인트 B 자동 통과 알림"을 보내고, 답을 기다리지 않고 STEP 5로 간다
-   - STEP 3·4의 후보안은 권장안(★)으로 진행한다
-   - 체크포인트 C 안내에서 B에서 채택한 안과 채택하지 않은 후보안을 다시 보여 준다
-3. 그 밖의 경우(conditional_pass, rework_needed, 또는 Critic이 권장안에 동의하지 않음)에는
-   멈추고 사용자 결정을 기다린다 (승인 / 수정 / 중단 — A·C와 같은 절차)
-4. 사용자가 "B에서 직접 고르겠다"고 미리 말했으면 판정과 관계없이 멈추고 기다린다
-5. 사용자가 그 뒤 언제든(체크포인트 C 포함) B의 선택을 바꾸자고 하면 수정 요청으로 처리한다
-   → STEP 3 또는 4부터 STEP 6까지 다시 실행하고, 그 사이의 B 자동 점검도 다시 한다
+1. STEP 3·4는 각자의 권장안(★)으로 진행한다
+2. STEP 4 완료 알림에 모티프 조합 후보와 악역 동기 대안을 한 줄씩 적어 둔다
+   (사용자가 이 시점에 다른 안을 고르면 수정 요청으로 처리하고 STEP 3 또는 4부터 다시 실행한다)
+3. 체크포인트 B 리뷰가 두 대안에 대한 Critic 의견을 함께 낸다 (checkpoint_b.md "대안 선택 확인")
+4. 사용자가 "STEP 4 뒤에 멈춰 달라"고 미리 말했으면 STEP 4 완료 후 멈추고 기다린다
 ```
 
 ### 4. STEP 7 특별 처리
@@ -94,6 +113,8 @@ STEP 7은 4회 분할 + 1회 이음새 검토:
 4. 막1+2a 요약 → 막2b 집필 → act2b.md 저장
 5. 막1+2 요약 → 막3 집필 → act3.md 저장
 6. 이음새 검토 → full.md 합본 저장
+7. python scripts/length_check.py는 아직 final이 없으므로 실행하지 않는다. 합본의 씬 수와 공백 제외 글자 수만 세어 체크포인트 D 서브에이전트에게 넘긴다
+8. 체크포인트 D (3-a, 사람 승인)
 ```
 
 **이음새 제약 주입 (필수)**: 호출 2(2a)·호출 3(2b)·호출 4(3막) 집필 프롬프트에는 `step_07_first_draft.md`의 "막간 이음새 제약" 4개 항목을 **명시적으로 본문에 박아 넣어** 호출한다. 단순히 "step_07_first_draft.md를 따르라"고 위임하지 말고, 4줄 제약을 매 호출 프롬프트에 직접 인용한다. 3막은 4번 제약을 제외한다.
@@ -103,8 +124,10 @@ STEP 7은 4회 분할 + 1회 이음새 검토:
 ```
 STEP 8은 Critic 진단 → Writer 반영 2단계:
 
+0. 체크포인트 D가 approved인지 확인한다
 1. Phase 1 진단은 3-a대로 독립 세션(서브에이전트)에 맡긴다
    - 읽을 지침: critic/system.md + step_08_visual_revision.md의 Phase 1
+   - checkpoint_D_review.md와 체크포인트 D의 revision_log 원문을 함께 넘긴다
    - 서브에이전트가 진단을 step_08_visual_revision.md에 저장한다
 2. 진단 파일을 읽는다 (진단 내용은 고치지 않는다)
 3. writer/system.md 읽기 → Writer 페르소나 전환
@@ -133,7 +156,7 @@ STEP 8은 Critic 진단 → Writer 반영 2단계:
 
 ### 대안 선택 시 승인 처리
 
-체크포인트 A에서, 또는 B의 후보안에 대해(B가 멈췄을 때든 자동 통과한 뒤든) 현재 산출물에 반영되지 않은 대안을 선택하면 수정 요청으로 처리한다.
+체크포인트 A의 미드포인트 대안, 또는 B에서 STEP 3·4의 후보안이나 Critic의 역제안 중 현재 산출물에 반영되지 않은 것을 선택하면 수정 요청으로 처리한다.
 체크포인트를 `pending`으로 두고, 선택한 안과 이유를 `revision_log`에 기록한다.
 해당 체크포인트의 대안 선택 지침에 따라 관련 산출물을 수정하고 Critic 리뷰를 다시 수행한다.
 수정본에 대한 사용자 재승인을 받은 뒤에만 체크포인트를 `approved`로 변경하고 다음 단계로 간다.
@@ -150,9 +173,9 @@ STEP 8은 Critic 진단 → Writer 반영 2단계:
 "steps": { "N": { "status": "approved" } }
 "checkpoints": { "X": { "status": "approved" } }
 
-// 체크포인트 B 자동 통과 시 (3-b)
-"steps": { "3": { "status": "approved" }, "4": { "status": "approved" } }
-"checkpoints": { "B": { "status": "approved", "approved_by": "auto" } }
+// 체크포인트 B 승인 시 STEP 3·4·5를 함께 승인한다 (3-b)
+"steps": { "3": { "status": "approved" }, "4": { "status": "approved" }, "5": { "status": "approved" } }
+"checkpoints": { "B": { "status": "approved" } }
 
 // 체크포인트 수정 요청 시
 "checkpoints": { "X": { "revision_count": +1 } }
@@ -184,20 +207,11 @@ STEP 8은 Critic 진단 → Writer 반영 2단계:
 - 중단: 현재 상태 저장
 ```
 
-체크포인트 C 안내에는 B에서 채택한 안과 채택하지 않은 후보안을 함께 적는다 (B가 자동 통과한 경우).
+체크포인트 B 안내에는 STEP 3·4에서 채택한 권장안과 채택하지 않은 후보안을 함께 적는다.
 
-### 체크포인트 B 자동 통과 알림
-```
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  체크포인트 B — 자동 점검 통과 (pass)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-(Critic 리뷰 결과 요약 2~3줄)
-채택한 안: 이미지 시스템 ★{안} / 인물 ★{안}
-채택하지 않은 후보: {목록}
+### 체크포인트 안내의 순서
 
-이대로 STEP 5로 진행합니다.
-다른 안을 원하시면 지금 또는 체크포인트 C에서 말씀해 주세요.
-```
+용 파이프라인의 평가 기준 순서대로 전한다: **개연성 → 구조(Save the Cat / 3막) → 창의성 → 상업성**. 칭찬이나 강점으로 시작하지 않는다. Critic의 역제안은 "역제안" 제목 아래 원문 그대로 보여 주고, 사용자가 채택한 역제안만 수정 요청으로 처리한다.
 
 ### 워크플로우 완료
 ```
@@ -222,12 +236,13 @@ STEP 8은 Critic 진단 → Writer 반영 2단계:
 | `[CKP A: 구조 리뷰]` | `checkpoint_A_review.md` |
 | `[STEP 3: 이미지 시스템]` | `step_03_image_system.md` |
 | `[STEP 4: 캐릭터]` | `step_04_characters.md` |
-| `[CKP B: 시각·인물 리뷰]` | `checkpoint_B_review.md` |
 | `[STEP 5: 트리트먼트]` | `step_05_treatment.md` |
+| `[CKP B: 트리트먼트 리뷰]` | `checkpoint_B_review.md` |
 | `[STEP 6: 씬 리스트]` | `step_06_scene_list.md` |
-| `[CKP C: 집필 전 리뷰]` | `checkpoint_C_review.md` |
+| `[CKP C: 씬 리스트 리뷰]` | `checkpoint_C_review.md` |
 | `[STEP 7-1막]` `[STEP 7-2a]` `[STEP 7-2b]` `[STEP 7-3막]` | 막별 분할 집필 결과 |
 | `[STEP 7: 1고 합본]` | `step_07_first_draft_full.md` |
+| `[CKP D: 초고 리뷰]` | `checkpoint_D_review.md` |
 | `[STEP 8: 시각 개고 진단]` | `step_08_visual_revision.md` (Critic 진단) |
 | 라벨 없음 (배포용 본문) | `final_screenplay.md` |
 
@@ -245,9 +260,11 @@ STEP 8은 Critic 진단 → Writer 반영 2단계:
 
 ```
 STEP 0 → STEP 1 → STEP 2 → [CKP A] →
-STEP 3 → STEP 4 → [CKP B: 자동 점검] →
-STEP 5(트리트먼트) → STEP 6(씬 리스트) → [CKP C] →
-STEP 7 (4분할) → STEP 8 (독립 진단+반영) → 완료
+STEP 3 → STEP 4 →
+STEP 5(트리트먼트) → [CKP B] →
+STEP 6(씬 리스트) → [CKP C] →
+STEP 7 (4분할) → [CKP D] →
+STEP 8 (독립 진단+반영) → 완료
 ```
 
-사람이 승인하는 관문은 A와 C다. Critic 리뷰(A·B·C)와 STEP 8 진단은 독립 세션이 한다.
+CRITIC 체크포인트는 비트 시트(A)·트리트먼트(B)·씬 리스트(C)·초고(D) 네 곳이고, 모두 사람이 승인한다. Critic 리뷰와 STEP 8 진단은 독립 세션이 한다.
