@@ -24,6 +24,7 @@ genre_preset: ""             # 장르 프리셋 (필수) — prompts/genre_prese
   # drama       - 드라마
   # action      - 액션
   # thriller    - 스릴러
+  # comedy      - 코미디 (웃음이 주 엔진, 신파로 꺾지 않음)
   # 프리셋은 tone / structure_notes / dialogue_mode / critic_focus 네 축을 정한다
 
 genre_preset_secondary: ""   # (선택) 보조 프리셋. tone·dialogue_mode에만 섞는다

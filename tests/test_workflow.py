@@ -92,7 +92,7 @@ if __name__ == '__main__':
 
 
 class PipelineCustomizationTests(unittest.TestCase):
-    PRESETS = ('horror', 'commercial', 'drama', 'action', 'thriller')
+    PRESETS = ('horror', 'commercial', 'drama', 'action', 'thriller', 'comedy')
     AXES = ('tone', 'structure_notes', 'dialogue_mode', 'critic_focus')
 
     def test_genre_presets_define_all_axes(self):

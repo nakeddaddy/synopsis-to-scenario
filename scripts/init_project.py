@@ -1,6 +1,6 @@
 """
 프로젝트 초기화 스크립트
-사용법: python scripts/init_project.py <project_name> [--genre horror|commercial|drama|action|thriller]
+사용법: python scripts/init_project.py <project_name> [--genre horror|commercial|drama|action|thriller|comedy]
 
 projects/{project_name}/ 디렉토리를 생성하고
 config.yaml과 state.json 초기 파일을 배치합니다.
@@ -18,7 +18,7 @@ SCRIPT_DIR = Path(__file__).parent
 ROOT_DIR = SCRIPT_DIR.parent
 
 
-GENRE_PRESETS = ("horror", "commercial", "drama", "action", "thriller")
+GENRE_PRESETS = ("horror", "commercial", "drama", "action", "thriller", "comedy")
 
 
 def init_project(project_name: str, genre: str | None = None) -> None:

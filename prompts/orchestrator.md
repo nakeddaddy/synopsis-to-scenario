@@ -18,8 +18,8 @@
 ### 1-a. 장르 프리셋 로드
 
 ```
-1. config.yaml의 genre_preset 확인 (horror | commercial | drama | action | thriller)
-   - 비어 있거나 다섯 값이 아니면 STEP 0 전에 사용자에게 하나를 고르게 한다
+1. config.yaml의 genre_preset 확인 (horror | commercial | drama | action | thriller | comedy)
+   - 비어 있거나 여섯 값이 아니면 STEP 0 전에 사용자에게 하나를 고르게 한다
 2. prompts/genre_presets.yaml에서 해당 항목을 읽는다
 3. genre_preset_secondary가 있으면 그 항목의 tone·dialogue_mode만 "보조" 표시를 달아 덧붙인다
    (structure_notes·critic_focus는 주 프리셋만 쓴다)

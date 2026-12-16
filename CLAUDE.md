@@ -55,7 +55,7 @@ STEP 8  [CRITIC → WRITER]  시각적 개고 (Linda Seger) → final_screenplay
 `projects/{name}/config.yaml`에서 분기한다.
 
 ```yaml
-genre_preset: horror            # horror | commercial | drama | action | thriller (필수)
+genre_preset: horror            # horror | commercial | drama | action | thriller | comedy (필수)
 genre_preset_secondary: drama   # (선택) tone·dialogue_mode에만 보조로 섞음
 genre_preset_override: {}       # (선택) 이 작품에서만 바꿀 축, critic_focus_add로 점검 항목 추가
 ```
@@ -115,7 +115,7 @@ genre_preset_override: {}       # (선택) 이 작품에서만 바꿀 축, criti
 ### 새 작품 시작
 
 ```bash
-python3 scripts/init_project.py <작품-폴더명> --genre <horror|commercial|drama|action|thriller>
+python3 scripts/init_project.py <작품-폴더명> --genre <horror|commercial|drama|action|thriller|comedy>
 ```
 
 1. `projects/{name}/config.yaml` 작성 (title, source_format, genre_preset, tone, theme_direction, synopsis_file)
@@ -156,7 +156,7 @@ Phase 1 진단은 독립 세션(체크포인트 D 리뷰와 용의 D 결정을 �
 
 ```
 prompts/orchestrator.md              전체 실행 흐름
-prompts/genre_presets.yaml           장르 프리셋 5종
+prompts/genre_presets.yaml           장르 프리셋 6종
 prompts/config_schema.yaml           프로젝트 설정 스키마
 prompts/state_schema.json            진행 상태 스키마 (체크포인트 A~D)
 prompts/{analyst,writer,critic}/     에이전트 페르소나와 Step 지침

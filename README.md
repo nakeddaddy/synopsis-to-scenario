@@ -12,7 +12,7 @@
 
 > **이 fork는 용 전용 파이프라인입니다.** 원본([sero12journey/synopsis-to-scenario](https://github.com/sero12journey/synopsis-to-scenario))에서 다음을 바꿨습니다.
 > - CRITIC 체크포인트 4곳: 비트 시트(A) · 트리트먼트(B) · 씬 리스트(C) · 초고(D), 모두 사람 승인
-> - 장르 프리셋: `config.yaml`의 `genre_preset`으로 horror / commercial / drama / action / thriller 분기 (`prompts/genre_presets.yaml`)
+> - 장르 프리셋: `config.yaml`의 `genre_preset`으로 horror / commercial / drama / action / thriller / comedy 분기 (`prompts/genre_presets.yaml`)
 > - 평가 순서: 개연성 → 구조(Save the Cat / 3막) → 창의성 → 상업성. 비판 먼저, 역제안 포함
 > - 레퍼런스: `references/screenplay-writer/` (screenplay-writer 스킬 패키지 원본 복사)
 > - 한국 시나리오 컨벤션: 문체 이원화(지문 묘사체 / 대사 구어체), 여백의 미학
@@ -90,7 +90,7 @@ prompts/
     ├── checkpoint_c.md
     ├── checkpoint_d.md
     └── step_08_visual_revision.md
-prompts/genre_presets.yaml           # 장르 프리셋 5종
+prompts/genre_presets.yaml           # 장르 프리셋 6종
 references/screenplay-writer/        # screenplay-writer 스킬 패키지 (원본 그대로)
 scripts/
 ├── init_project.py                  # 프로젝트 초기화
@@ -137,7 +137,7 @@ Windows에서는 `py -m venv .venv` 후 `.venv\Scripts\Activate.ps1`로 활성�
 python scripts/init_project.py my-project --genre thriller
 ```
 
-`--genre`는 horror / commercial / drama / action / thriller 중 하나이며 `config.yaml`의 `genre_preset`에 기록됩니다. 생략하면 STEP 0 전에 Orchestrator가 묻습니다.
+`--genre`는 horror / commercial / drama / action / thriller / comedy 중 하나이며 `config.yaml`의 `genre_preset`에 기록됩니다. 생략하면 STEP 0 전에 Orchestrator가 묻습니다.
 
 ### 2. 설정
 
