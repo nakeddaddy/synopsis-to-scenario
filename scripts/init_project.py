@@ -1,6 +1,6 @@
 """
 프로젝트 초기화 스크립트
-사용법: python scripts/init_project.py <project_name>
+사용법: python scripts/init_project.py <project_name> [--genre horror|commercial|drama|action|thriller]
 
 projects/{project_name}/ 디렉토리를 생성하고
 config.yaml과 state.json 초기 파일을 배치합니다.
@@ -8,6 +8,7 @@ config.yaml과 state.json 초기 파일을 배치합니다.
 
 import argparse
 import json
+import re
 import shutil
 import sys
 from datetime import datetime
@@ -17,11 +18,16 @@ SCRIPT_DIR = Path(__file__).parent
 ROOT_DIR = SCRIPT_DIR.parent
 
 
-def init_project(project_name: str) -> None:
+GENRE_PRESETS = ("horror", "commercial", "drama", "action", "thriller")
+
+
+def init_project(project_name: str, genre: str | None = None) -> None:
     if (not project_name.strip() or project_name in {".", ".."}
             or any(c in project_name for c in ('/', '\\', '\0'))
             or Path(project_name).is_absolute()):
         raise ValueError("프로젝트 이름은 경로가 아닌 하나의 폴더 이름이어야 합니다.")
+    if genre is not None and genre not in GENRE_PRESETS:
+        raise ValueError(f"장르 프리셋은 {', '.join(GENRE_PRESETS)} 중 하나여야 합니다.")
     project_dir = ROOT_DIR / "projects" / project_name
 
     if project_dir.exists():
@@ -36,6 +42,10 @@ def init_project(project_name: str) -> None:
     config_schema = ROOT_DIR / "prompts" / "config_schema.yaml"
     config_dest = project_dir / "config.yaml"
     shutil.copy(config_schema, config_dest)
+    if genre:
+        text = config_dest.read_text(encoding="utf-8")
+        text = re.sub(r'^genre_preset: ""', f'genre_preset: {genre}', text, count=1, flags=re.M)
+        config_dest.write_text(text, encoding="utf-8")
     print(f"[+] config.yaml 생성: {config_dest}")
 
     # state.json 생성
@@ -64,8 +74,10 @@ def init_project(project_name: str) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="시나리오 프로젝트 초기화")
     parser.add_argument("project_name", help="프로젝트 폴더 이름 (예: my-project, 첫-작품)")
+    parser.add_argument("--genre", choices=GENRE_PRESETS,
+                        help="장르 프리셋 (config.yaml의 genre_preset에 기록)")
     args = parser.parse_args()
     try:
-        init_project(args.project_name)
+        init_project(args.project_name, args.genre)
     except ValueError as exc:
         parser.error(str(exc))

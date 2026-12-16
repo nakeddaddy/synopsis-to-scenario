@@ -80,7 +80,7 @@ def create_screenplay_doc(md_path: Path, output_path: Path) -> None:
     # Internal workflow labels are metadata, including labels in older outputs.
     workflow_label_pattern = re.compile(
         r"(?:\[STEP [0-8]: [^\]\n]+\]|\[STEP 7-(?:1막|2a|2b|3막)\]"
-        r"|\[CKP [ABC]: [^\]\n]+\]|\[최종: 시나리오\])"
+        r"|\[CKP [ABCD]: [^\]\n]+\]|\[최종: 시나리오\])"
     )
     parenthetical_pattern = re.compile(r"^\s+\(.*\)")
 

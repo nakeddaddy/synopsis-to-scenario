@@ -18,6 +18,23 @@ source_format: ""            # 원작 형식
 
 target_duration: 90          # 목표 러닝타임 (분), 기본값 90
 
+genre_preset: ""             # 장르 프리셋 (필수) — prompts/genre_presets.yaml에서 하나 선택
+  # horror      - 공포
+  # commercial  - 상업 대중영화 (웃음+눈물, 하이 콘셉트)
+  # drama       - 드라마
+  # action      - 액션
+  # thriller    - 스릴러
+  # 프리셋은 tone / structure_notes / dialogue_mode / critic_focus 네 축을 정한다
+
+genre_preset_secondary: ""   # (선택) 보조 프리셋. tone·dialogue_mode에만 섞는다
+  # 구조(structure_notes)와 Critic 포커스(critic_focus)는 genre_preset을 따른다
+  # 예: genre_preset: horror / genre_preset_secondary: drama
+
+genre_preset_override: {}    # (선택) 이 작품에서만 바꿀 축. 같은 키 이름으로 덮어쓴다
+  # 예:
+  #   dialogue_mode: "주인공은 거의 말하지 않는다. 대사는 조연에게 몰아준다."
+  #   critic_focus_add: ["1990년대 지방 소도시 고증"]   # critic_focus에 항목 추가
+
 genre: []                    # 장르 태그 (예: ["실화 범죄", "심리 스릴러", "로맨스"])
 
 tone: ""                     # 톤 (예: "로맨스→스릴러 전환", "다크 코미디")

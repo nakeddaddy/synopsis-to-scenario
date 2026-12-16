@@ -89,3 +89,46 @@ class ExportTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class PipelineCustomizationTests(unittest.TestCase):
+    PRESETS = ('horror', 'commercial', 'drama', 'action', 'thriller')
+    AXES = ('tone', 'structure_notes', 'dialogue_mode', 'critic_focus')
+
+    def test_genre_presets_define_all_axes(self):
+        import yaml
+        presets = yaml.safe_load((ROOT / 'prompts/genre_presets.yaml').read_text(encoding='utf-8'))
+        self.assertEqual(set(presets), set(self.PRESETS))
+        for name in self.PRESETS:
+            for axis in self.AXES:
+                with self.subTest(preset=name, axis=axis):
+                    self.assertTrue(presets[name].get(axis))
+
+    def test_four_checkpoints_have_prompts(self):
+        state = json.loads((ROOT / 'prompts/state_schema.json').read_text(encoding='utf-8'))
+        expected = {'A': (2, 'beat_sheet'), 'B': (5, 'treatment'),
+                    'C': (6, 'scene_list'), 'D': (7, 'first_draft')}
+        self.assertEqual(set(state['checkpoints']), set(expected))
+        for cid, (step, target) in expected.items():
+            cp = state['checkpoints'][cid]
+            self.assertEqual((cp['after_step'], cp['target']), (step, target))
+            self.assertTrue((ROOT / f'prompts/critic/checkpoint_{cid.lower()}.md').is_file())
+
+    def test_references_copied_from_skill(self):
+        base = ROOT / 'references/screenplay-writer'
+        for name in ('SKILL.md', 'references/save-the-cat-beats.md', 'references/genre-conventions.md',
+                     'references/dialogue-techniques.md', 'references/character-arc.md',
+                     'references/scene-sequence-templates.md'):
+            self.assertTrue((base / name).is_file(), name)
+
+
+class InitGenreTests(ProjectTests):
+    def test_genre_is_written_to_config(self):
+        init_project.init_project('장르-작품', 'horror')
+        config = (self.root / 'projects/장르-작품/config.yaml').read_text(encoding='utf-8')
+        self.assertIn('genre_preset: horror', config)
+
+    def test_unknown_genre_is_rejected(self):
+        with self.assertRaises(ValueError):
+            init_project.init_project('bad', 'romance')
+        self.assertFalse((self.root / 'projects/bad').exists())

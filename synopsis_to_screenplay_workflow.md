@@ -1,3 +1,5 @@
+> **참고 (용 fork)**: 이 문서는 원본 설계 기록이다. 체크포인트 배치(A 비트 시트 · B 트리트먼트 · C 씬 리스트 · D 초고)와 장르 프리셋 등 현재 동작은 `CLAUDE.md`와 `prompts/orchestrator.md`를 따른다.
+
 # Synopsis to Screenplay Workflow Engine
 ## 시놉시스 → 장편 영화 시나리오 전환 워크플로우 시스템
 

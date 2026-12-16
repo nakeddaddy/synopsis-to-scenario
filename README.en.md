@@ -10,6 +10,12 @@ Created through vibe coding by a non-developer filmmaker with 20 years of film i
 
 This is an English guide to the project. The workflow prompts and screenplay output remain primarily in Korean; this translation does not change the output language.
 
+> **This fork is a customized pipeline for one filmmaker.** Changes from upstream ([sero12journey/synopsis-to-scenario](https://github.com/sero12journey/synopsis-to-scenario)):
+> four human-approved Critic checkpoints — beat sheet (A), treatment (B), scene list (C), first draft (D); genre presets via `genre_preset` in `config.yaml` (`prompts/genre_presets.yaml`);
+> evaluation order of causality → structure → creativity → commercial viability, with critique first and counter-proposals;
+> references copied from the screenplay-writer skill package into `references/screenplay-writer/`.
+> Where the checkpoint description below differs, `CLAUDE.md` and `prompts/orchestrator.md` are authoritative.
+
 ## Architecture
 
 ```text
